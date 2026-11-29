@@ -71,6 +71,14 @@
       document.documentElement.setAttribute('data-theme', resolvedTheme);
       safeStorage.set('portfolio-theme-mode', mode);
 
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', resolvedTheme === 'light' ? '#F4F6FB' : '#080D18');
+      }
+      if (lavaController && typeof lavaController.setTheme === 'function') {
+        lavaController.setTheme(resolvedTheme === 'light' ? 1 : 0);
+      }
+
       if (themeModeText) {
         themeModeText.textContent = resolvedTheme.toUpperCase();
       }
@@ -111,6 +119,9 @@
     }
   }
 
+  // External lava lamp background controller (initialized from lava-lamp.js during boot)
+  let lavaController = null;
+
   // ===========================================================================
   // 3. NATIVE SCROLL ENGINE & HUD SCROLL-SPY
   // Standard default webpage scrolling: 100% native browser wheel & touch momentum
@@ -119,8 +130,6 @@
 
   function initScrollAndZoomEngine() {
     const hudDots = Array.from(document.querySelectorAll('.hud-dot'));
-    const bgOrange = document.getElementById('bg-orange');
-    const bgBlue = document.getElementById('bg-blue');
 
     const act0 = document.getElementById('act-0');
     const act0Wrapper = document.getElementById('act0-viewport-wrapper');
@@ -255,18 +264,9 @@
 
       const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
 
-      // Dynamic atmospheric background atmosphere (active on both mobile & desktop)
-      if (bgOrange) {
-        const orangeOpacity = Math.max(0.18, 1.0 - progress * 0.82).toFixed(3);
-        const orangeShiftY = (progress * 45).toFixed(1);
-        bgOrange.style.opacity = orangeOpacity;
-        if (!isMobile) bgOrange.style.transform = `translate3d(0, ${orangeShiftY}px, 0)`;
-      }
-      if (bgBlue) {
-        const blueOpacity = Math.min(1.0, 0.12 + progress * 0.88).toFixed(3);
-        const blueShiftY = ((1 - progress) * -35).toFixed(1);
-        bgBlue.style.opacity = blueOpacity;
-        if (!isMobile) bgBlue.style.transform = `translate3d(0, ${blueShiftY}px, 0)`;
+      // Feed live scroll coordinates into the dynamic lava lamp engine
+      if (lavaController && typeof lavaController.setScroll === 'function') {
+        lavaController.setScroll(scrollY, progress);
       }
 
       // On mobile devices, skip complex scroll transforms altogether for silky-smooth 60/120fps native touch scrolling.
@@ -1358,6 +1358,9 @@ npm run dev</code></pre>
   // 8. SUBSYSTEM BOOTSTRAP
   // ===========================================================================
   function boot() {
+    lavaController = typeof window.initLavaLampBackground === 'function'
+      ? window.initLavaLampBackground()
+      : null;
     initTheme();
     initIntroAnimation();
     initScrollAndZoomEngine();

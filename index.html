@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#080D18">
   <title>Timothy Hansen</title>
 
   <!-- =========================================================================
@@ -43,6 +44,8 @@
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersDark ? 'dark' : 'light');
         document.documentElement.setAttribute('data-theme', theme);
+        var metaTheme = document.getElementById('meta-theme-color');
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#F4F6FB' : '#080D18');
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'dark');
       }
@@ -76,17 +79,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Main Stylesheet (bump query ?v= to clear browser cache on updates) -->
-  <link rel="stylesheet" href="style.css?v=81">
+  <link rel="stylesheet" href="style.css?v=89">
 </head>
 
 <body>
 
   <!-- =========================================================================
-       DYNAMIC BACKGROUND
+       DYNAMIC LAVA LAMP BACKGROUND
        ========================================================================= -->
   <div class="dynamic-gradient-container" id="dynamic-gradient-bg" aria-hidden="true">
-    <div class="dynamic-bg-layer dynamic-bg-orange" id="bg-orange"></div>
-    <div class="dynamic-bg-layer dynamic-bg-blue" id="bg-blue"></div>
+    <div class="dynamic-bg-base" id="dynamic-bg-base"></div>
+    <canvas class="lava-canvas" id="lava-canvas"></canvas>
   </div>
 
   <!-- =========================================================================
@@ -722,8 +725,10 @@
     <span id="toast-text">Email copied to clipboard</span>
   </div>
 
+  <!-- Dynamic Lava Lamp Background Engine -->
+  <script src="lava-lamp.js?v=94"></script>
   <!-- Main Engine Script -->
-  <script src="script.js?v=81"></script>
+  <script src="script.js?v=90"></script>
 </body>
 
 </html>
