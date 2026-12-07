@@ -73,7 +73,7 @@
 
       const metaTheme = document.getElementById('meta-theme-color');
       if (metaTheme) {
-        metaTheme.setAttribute('content', resolvedTheme === 'light' ? '#F4F6FB' : '#080D18');
+        metaTheme.setAttribute('content', resolvedTheme === 'light' ? '#F0F8FF' : '#000000');
       }
       if (lavaController && typeof lavaController.setTheme === 'function') {
         lavaController.setTheme(resolvedTheme === 'light' ? 1 : 0);
@@ -119,7 +119,7 @@
     }
   }
 
-  // External lava lamp background controller (initialized from lava-lamp.js during boot)
+  // External water backdrop controller (initialized from water-backdrop.js during boot)
   let lavaController = null;
 
   // ===========================================================================
@@ -133,9 +133,7 @@
 
     const act0 = document.getElementById('act-0');
     const act0Wrapper = document.getElementById('act0-viewport-wrapper');
-    const act0StagedFlow = document.getElementById('act0-staged-flow');
     const sectionHero = document.getElementById('section-hero');
-    const sectionProfile = document.getElementById('section-profile');
     const act1 = document.getElementById('act-1');
     const act2 = document.getElementById('act-2');
     const sectionProjects = document.getElementById('section-projects');
@@ -161,29 +159,24 @@
     // Act 0 & Layout Metrics Precalculation (Computed strictly on load and resize to eliminate scroll reflows)
     let cachedMetrics = {
       vh: typeof window !== 'undefined' ? window.innerHeight : 800,
+      vw: typeof window !== 'undefined' ? window.innerWidth : 1280,
       docHeight: 1,
       act0Top: 0,
       act0Scrollable: 0,
-      travelPhase1: 0,
-      exitDistance: 60,
       act1Top: 0,
       act2Top: 0,
-      stackTop: 0,
-      heroCenterShift: 240,
-      profileSlideDistance: 95,
-      profileCenterShift: 380
+      stackTop: 0
     };
 
     function measureLayoutGeometry() {
       const vh = window.innerHeight;
+      const vw = window.innerWidth;
       const scrollHeight = document.documentElement.scrollHeight;
       const docHeight = Math.max(1, scrollHeight - vh);
 
       const act0Top = act0 ? act0.offsetTop : 0;
-      const act0Height = act0 ? act0.offsetHeight : vh * 1.55;
-      const act0Scrollable = Math.max(vh * 0.35, act0Height - vh);
-      const travelPhase1 = act0Scrollable * 0.48;
-      const exitDistance = Math.max(50, act0Scrollable - travelPhase1);
+      const act0Height = act0 ? act0.offsetHeight : vh * 1.58;
+      const act0Scrollable = Math.max(vh * 0.25, act0Height - vh);
 
       const act1Top = act1 ? act1.offsetTop : 0;
       const act2Top = act2 ? act2.offsetTop : 0;
@@ -194,40 +187,15 @@
         stackTop = act1Top + sectionStack.offsetTop;
       }
 
-      let heroCenterShift = 240;
-      let profileSlideDistance = 95;
-      let profileCenterShift = 380;
-
-      if (sectionHero && sectionProfile) {
-        const heroContent = sectionHero.querySelector('.content-block');
-        const profileContent = sectionProfile.querySelector('.content-block');
-
-        const heroHeight = heroContent ? heroContent.offsetHeight : (vh * 0.36);
-        const profileHeight = profileContent ? profileContent.offsetHeight : (vh * 0.32);
-
-        const heroInitialTop = Math.max(16, (vh - heroHeight) / 2);
-        const slightGap = Math.min(32, Math.max(22, Math.round(vh * 0.03)));
-        const targetProfileCenterTop = Math.max(16, Math.round((vh - profileHeight) / 2));
-        const profileOffsetTop = sectionProfile.offsetTop || (vh * 0.85);
-        profileCenterShift = Math.max(0, profileOffsetTop - targetProfileCenterTop);
-        const heroTargetTopAtCenter = targetProfileCenterTop - slightGap - heroHeight;
-        heroCenterShift = Math.max(0, heroInitialTop - heroTargetTopAtCenter);
-        profileSlideDistance = Math.max(70, Math.min(120, Math.round(vh * 0.12)));
-      }
-
       cachedMetrics = {
         vh,
+        vw,
         docHeight,
         act0Top,
         act0Scrollable,
-        travelPhase1,
-        exitDistance,
         act1Top,
         act2Top,
-        stackTop,
-        heroCenterShift: Math.round(heroCenterShift),
-        profileSlideDistance,
-        profileCenterShift: Math.round(profileCenterShift)
+        stackTop
       };
     }
     measureLayoutGeometry();
@@ -249,17 +217,13 @@
 
       const {
         vh,
+        vw,
         docHeight,
         act0Top,
         act0Scrollable,
-        travelPhase1,
-        exitDistance,
         act1Top,
         act2Top,
-        stackTop,
-        heroCenterShift,
-        profileSlideDistance,
-        profileCenterShift
+        stackTop
       } = cachedMetrics;
 
       const progress = docHeight > 0 ? Math.max(0, Math.min(1, scrollY / docHeight)) : 0;
@@ -273,6 +237,11 @@
       if (isMobile) {
         setBentoCardsVisible(true);
         if (act0) act0.style.pointerEvents = 'auto';
+        if (act0Wrapper) {
+          act0Wrapper.style.transform = 'none';
+          act0Wrapper.style.opacity = '1';
+          act0Wrapper.style.pointerEvents = 'auto';
+        }
         if (act1) {
           act1.style.opacity = '1';
           act1.style.transform = 'none';
@@ -281,11 +250,6 @@
         if (sectionHero) {
           sectionHero.style.transform = 'none';
           sectionHero.style.opacity = '1';
-        }
-        if (sectionProfile) {
-          sectionProfile.style.transform = 'none';
-          sectionProfile.style.opacity = '1';
-          sectionProfile.style.pointerEvents = 'auto';
         }
         if (stackCard) {
           stackCard.style.maxWidth = '100%';
@@ -304,120 +268,31 @@
         return;
       }
 
-      // Act 0 Stage Choreography & Handover
-      if (act0 && sectionHero && sectionProfile) {
+      // Act 0 -> Act 1 Direct Transition (Sequential Hero fade-out, clean breath, then Projects reveal)
+      if (act0 && sectionHero) {
         const relativeScroll = Math.max(0, scrollY - act0Top);
+        const p = Math.min(1, relativeScroll / Math.max(1, act0Scrollable));
 
-        if (relativeScroll <= travelPhase1) {
-          const p = Math.max(0, Math.min(1, relativeScroll / travelPhase1));
-          const ease = p * p * (3 - 2 * p);
+        // Phase 1 (0.00 -> 0.40): Hero gently lifts and fades out before Projects appears
+        const exitP = Math.min(1, p / 0.40);
+        const exitEase = exitP * exitP * (3 - 2 * exitP);
 
-          sectionHero.style.transform = `translate3d(0, ${(-ease * heroCenterShift).toFixed(1)}px, 0)`;
-          sectionHero.style.opacity = '1';
-          sectionHero.style.pointerEvents = 'auto';
-
-          const slideFromBelow = (1 - ease) * profileSlideDistance;
-          const dockOffset = ease * profileCenterShift;
-          const currentProfileY = slideFromBelow - dockOffset;
-          sectionProfile.style.transform = `translate3d(0, ${currentProfileY.toFixed(1)}px, 0)`;
-
-          const profileOpacity = Math.min(1, p * 2.2);
-          sectionProfile.style.opacity = profileOpacity.toFixed(3);
-          sectionProfile.style.pointerEvents = profileOpacity > 0.4 ? 'auto' : 'none';
-
-          if (act0) {
-            act0.style.pointerEvents = 'auto';
-          }
-
-          if (act0Wrapper) {
-            act0Wrapper.style.transform = 'translate3d(0, 0, 0)';
-            act0Wrapper.style.opacity = '1';
-            act0Wrapper.style.pointerEvents = 'auto';
-          }
-
-          if (act1) {
-            act1.style.opacity = '0';
-            act1.style.transform = 'translate3d(0, 36px, 0)';
-            act1.style.pointerEvents = 'none';
-          }
-          setBentoCardsVisible(false);
-        } else {
-          // Phase 2: Act 0 exit, gap, and Act 1 entrance
-          sectionHero.style.transform = `translate3d(0, -${heroCenterShift.toFixed(1)}px, 0)`;
-          sectionHero.style.opacity = '1';
-          sectionHero.style.pointerEvents = 'auto';
-
-          sectionProfile.style.transform = `translate3d(0, -${profileCenterShift.toFixed(1)}px, 0)`;
-          sectionProfile.style.opacity = '1';
-          sectionProfile.style.pointerEvents = 'auto';
-
-          const p2 = Math.min(1, (relativeScroll - travelPhase1) / exitDistance);
-          const exitEnd = 0.30;
-          const enterStart = 0.18;
-          const cardsRevealProgress = 0.60;
-
-          if (p2 <= exitEnd) {
-            const exitP = p2 / exitEnd;
-            const exitEase = exitP * exitP * (3 - 2 * exitP);
-
-            if (act0) {
-              act0.style.pointerEvents = 'auto';
-            }
-
-            if (act0Wrapper) {
-              act0Wrapper.style.transform = `translate3d(0, ${(-exitEase * 0.45 * vh).toFixed(1)}px, 0)`;
-              act0Wrapper.style.opacity = Math.max(0, 1 - exitEase).toFixed(3);
-              act0Wrapper.style.pointerEvents = exitEase > 0.75 ? 'none' : 'auto';
-            }
-
-            if (act1) {
-              act1.style.opacity = '0';
-              act1.style.transform = 'translate3d(0, 36px, 0)';
-              act1.style.pointerEvents = 'none';
-            }
-            setBentoCardsVisible(false);
-          } else if (p2 < enterStart) {
-            if (act0) {
-              act0.style.pointerEvents = 'none';
-            }
-            if (act0Wrapper) {
-              act0Wrapper.style.transform = `translate3d(0, ${(-0.45 * vh).toFixed(1)}px, 0)`;
-              act0Wrapper.style.opacity = '0';
-              act0Wrapper.style.pointerEvents = 'none';
-            }
-
-            if (act1) {
-              act1.style.opacity = '0';
-              act1.style.transform = 'translate3d(0, 36px, 0)';
-              act1.style.pointerEvents = 'none';
-            }
-            setBentoCardsVisible(false);
-          } else {
-            if (act0) {
-              act0.style.pointerEvents = 'none';
-            }
-            if (act0Wrapper) {
-              act0Wrapper.style.transform = `translate3d(0, ${(-0.45 * vh).toFixed(1)}px, 0)`;
-              act0Wrapper.style.opacity = '0';
-              act0Wrapper.style.pointerEvents = 'none';
-            }
-
-            if (act1) {
-              const enterP = Math.min(1, (p2 - enterStart) / (1 - enterStart));
-              const enterEase = enterP * enterP * (3 - 2 * enterP);
-
-              act1.style.opacity = enterEase.toFixed(3);
-              act1.style.transform = `translate3d(0, ${((1 - enterEase) * 36).toFixed(1)}px, 0)`;
-              act1.style.pointerEvents = enterEase > 0.3 ? 'auto' : 'none';
-            }
-
-            if (p2 >= cardsRevealProgress) {
-              setBentoCardsVisible(true);
-            } else {
-              setBentoCardsVisible(false);
-            }
-          }
+        if (act0Wrapper) {
+          act0Wrapper.style.transform = `translate3d(0, ${(-exitEase * 0.08 * vh).toFixed(1)}px, 0)`;
+          act0Wrapper.style.opacity = Math.max(0, 1 - exitEase).toFixed(3);
+          act0Wrapper.style.pointerEvents = exitEase > 0.5 ? 'none' : 'auto';
         }
+        act0.style.pointerEvents = p >= 0.44 ? 'none' : 'auto';
+
+        // Phase 2 (0.44 -> 1.00): Projects fades & rises cleanly with zero Hero text collision
+        if (act1) {
+          const enterP = p <= 0.44 ? 0 : Math.min(1, (p - 0.44) / 0.56);
+          const enterEase = enterP * enterP * (3 - 2 * enterP);
+          act1.style.opacity = enterEase.toFixed(3);
+          act1.style.transform = `translate3d(0, ${((1 - enterEase) * 28).toFixed(1)}px, 0)`;
+          act1.style.pointerEvents = enterEase > 0.2 ? 'auto' : 'none';
+        }
+        setBentoCardsVisible(p >= 0.41);
       }
 
       // Act 1 in document flow: once user scrolls into Act 1, keep it visible and interactive
@@ -431,46 +306,38 @@
         }
       }
 
-      // Skills (Stack) Dynamic Container Expansion & Accelerated Slide-Off
+      // Skills (Stack) Dynamic Full-Width Container Expansion (stays strictly in flow without overlapping Projects)
       if (stackCard && stackTop) {
-        // Entrance: As user scrolls down past Bento Cards, container expands (840px -> 1040px)
-        // and slides up without any text scaling or opacity fading.
+        const sidePad = Math.max(48, Math.min(128, Math.round(vw * 0.09)));
+        const fullWidthMax = Math.min(1380, Math.max(840, vw - sidePad));
+        const startWidth = Math.round(fullWidthMax * 0.86);
+
         const stackInStart = stackTop - vh * 0.90;
         const stackInDist = vh * 0.55;
 
-        // Calibrated Slide-Off: When Section 5 (Contact) makes its way onto the screen (top reaches 35% into viewport),
-        // Skills begins gliding upward at a coordinated, moderate pace without vanishing prematurely.
-        const stackOutStart = act2Top - vh * 0.65;
-
         if (scrollY < stackInStart) {
-          stackCard.style.maxWidth = '840px';
-          stackCard.style.transform = 'translate3d(0, 40px, 0)';
+          stackCard.style.maxWidth = `${startWidth}px`;
+          stackCard.style.transform = 'translate3d(0, 32px, 0)';
           stackCard.style.pointerEvents = 'none';
         } else if (scrollY < stackInStart + stackInDist) {
           const pIn = Math.min(1, Math.max(0, (scrollY - stackInStart) / stackInDist));
           const easeIn = pIn * pIn * (3 - 2 * pIn);
-          const currentW = Math.round(840 + (1040 - 840) * easeIn);
-          const currentY = ((1 - easeIn) * 40).toFixed(1);
+          const currentW = Math.round(startWidth + (fullWidthMax - startWidth) * easeIn);
+          const currentY = ((1 - easeIn) * 32).toFixed(1);
           stackCard.style.maxWidth = `${currentW}px`;
           stackCard.style.transform = `translate3d(0, ${currentY}px, 0)`;
           stackCard.style.pointerEvents = easeIn > 0.5 ? 'auto' : 'none';
-        } else if (scrollY > stackOutStart) {
-          const scrollDelta = scrollY - stackOutStart;
-          const extraUpwardY = scrollDelta * 0.85;
-          stackCard.style.maxWidth = '1040px';
-          stackCard.style.transform = `translate3d(0, -${extraUpwardY.toFixed(1)}px, 0)`;
-          stackCard.style.pointerEvents = extraUpwardY > (vh * 0.65) ? 'none' : 'auto';
         } else {
-          stackCard.style.maxWidth = '1040px';
+          stackCard.style.maxWidth = `${fullWidthMax}px`;
           stackCard.style.transform = 'translate3d(0, 0, 0)';
           stackCard.style.pointerEvents = 'auto';
         }
       }
 
       // HUD Scroll-Spy Milestones
-      if (act2Top && scrollY + vh * 0.4 >= act2Top) {
+      if (act2Top && scrollY + vh * 0.45 >= act2Top) {
         updateHUD(2);
-      } else if (act1Top && scrollY + vh * 0.4 >= act1Top) {
+      } else if (act1Top && scrollY >= Math.max(40, act1Top * 0.6)) {
         updateHUD(1);
       } else {
         updateHUD(0);
@@ -830,7 +697,7 @@ npm run dev</code></pre>
 
           <div class="readme-section">
             <h2 class="readme-h2">Explore Live</h2>
-            <p>View the live full-screen interactive map: <a href="/starlink-surcharge-map" class="readme-link">tjhansen.net/starlink-surcharge-map ↗</a></p>
+            <p>View the live full-screen interactive map: <a href="/starlink-surcharge-map" class="readme-link">tjhansen.net/starlink-surcharge-map</a></p>
           </div>
         `
       }
@@ -855,9 +722,8 @@ npm run dev</code></pre>
           ${data.contentHtml}
           <div class="readme-footer-actions">
             <a href="${data.repoUrl || 'https://github.com/TimothyH3'}" target="_blank" rel="noopener noreferrer" class="minimal-btn primary-btn">
-              <span>View Repository on GitHub ↗</span>
+              <span>View Repository on GitHub</span>
             </a>
-            <button class="minimal-btn copy-btn" id="inner-drawer-close">Close README</button>
           </div>
         </div>
       `;
@@ -1268,7 +1134,7 @@ npm run dev</code></pre>
         initialDragPanX = currentX;
         initialDragPanY = currentY;
         viewport.classList.add('is-dragging');
-        try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
+        try { viewport.setPointerCapture(e.pointerId); } catch (_) { }
       });
 
       viewport.addEventListener('pointermove', (e) => {
@@ -1288,7 +1154,7 @@ npm run dev</code></pre>
         if (isDragging) {
           isDragging = false;
           viewport.classList.remove('is-dragging');
-          try { viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+          try { viewport.releasePointerCapture(e.pointerId); } catch (_) { }
           if (dragMoved) {
             resumeAutopilotLater();
           }
@@ -1355,11 +1221,152 @@ npm run dev</code></pre>
   }
 
   // ===========================================================================
+  // 7B. 3D TRADING CARD PROFILE PHOTO (Center-Anchored Tilt & Edge Color Reveal)
+  // ===========================================================================
+  function initContactPhotoCard() {
+    const card = document.getElementById('contact-photo-card');
+    if (!card) return;
+
+    const MAX_TILT = 13;
+    const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+    let curRx = 0, curRy = 0;
+    let targetRx = 0, targetRy = 0;
+    let curMaskX = 50, curMaskY = 50;
+    let targetMaskX = 50, targetMaskY = 50;
+    let curReveal = 0, targetReveal = 0;
+    let curSheen = 0, targetSheen = 0;
+    let curSx = 0, curSy = 16;
+    let targetSx = 0, targetSy = 16;
+    let isHovering = false;
+    let snapMaskNext = true;
+    let rafId = null;
+
+    function clampVal(v, min, max) {
+      return v < min ? min : v > max ? max : v;
+    }
+
+    function applyVars() {
+      card.style.setProperty('--rx', `${curRx.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${curRy.toFixed(2)}deg`);
+      card.style.setProperty('--reveal-x', `${curMaskX.toFixed(1)}%`);
+      card.style.setProperty('--reveal-y', `${curMaskY.toFixed(1)}%`);
+      card.style.setProperty('--reveal-op', curReveal.toFixed(3));
+      card.style.setProperty('--sheen-op', curSheen.toFixed(3));
+      card.style.setProperty('--sx', `${curSx.toFixed(1)}px`);
+      card.style.setProperty('--sy', `${curSy.toFixed(1)}px`);
+    }
+
+    function tick() {
+      const k = isHovering ? 0.22 : 0.14;
+      curRx += (targetRx - curRx) * k;
+      curRy += (targetRy - curRy) * k;
+      curMaskX += (targetMaskX - curMaskX) * 0.28;
+      curMaskY += (targetMaskY - curMaskY) * 0.28;
+      curReveal += (targetReveal - curReveal) * k;
+      curSheen += (targetSheen - curSheen) * k;
+      curSx += (targetSx - curSx) * k;
+      curSy += (targetSy - curSy) * k;
+
+      applyVars();
+
+      const settled =
+        Math.abs(targetRx - curRx) < 0.02 &&
+        Math.abs(targetRy - curRy) < 0.02 &&
+        Math.abs(targetReveal - curReveal) < 0.004 &&
+        Math.abs(targetMaskX - curMaskX) < 0.15 &&
+        Math.abs(targetMaskY - curMaskY) < 0.15 &&
+        Math.abs(targetSheen - curSheen) < 0.004;
+
+      if (!isHovering && settled) {
+        curRx = 0; curRy = 0;
+        curReveal = 0; curSheen = 0;
+        curSx = 0; curSy = 16;
+        applyVars();
+        rafId = null;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    function ensureRunning() {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function updateFromPointer(clientX, clientY) {
+      const rect = card.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const nx = clampVal(((clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+      const ny = clampVal(((clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
+      const radial = Math.min(1, Math.hypot(nx, ny));
+      const reduceMotion = !!(reduceMotionQuery && reduceMotionQuery.matches);
+
+      // CSS perspective signs: negative rotateX lifts top edge (-ny), negative rotateY lifts right edge (+nx)
+      targetRx = reduceMotion ? 0 : ny * MAX_TILT;
+      targetRy = reduceMotion ? 0 : -nx * MAX_TILT;
+      targetSx = reduceMotion ? 0 : -nx * 14;
+      targetSy = reduceMotion ? 16 : 16 - ny * 11;
+
+      targetMaskX = 50 + nx * 48;
+      targetMaskY = 50 + ny * 48;
+
+      if (snapMaskNext) {
+        curMaskX = targetMaskX;
+        curMaskY = targetMaskY;
+        snapMaskNext = false;
+      }
+
+      // Reveal color spotlight wherever hovered (including center); keep specular sheen proportional to tilt
+      const t = clampVal((radial - 0.16) / 0.48, 0, 1);
+      const tiltEase = t * t * (3 - 2 * t);
+      targetReveal = 1;
+      targetSheen = reduceMotion ? 0 : tiltEase;
+
+      ensureRunning();
+    }
+
+    card.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      isHovering = true;
+      snapMaskNext = true;
+      card.classList.add('is-tilting');
+      updateFromPointer(e.clientX, e.clientY);
+    });
+
+    card.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      if (!isHovering) {
+        isHovering = true;
+        snapMaskNext = true;
+        card.classList.add('is-tilting');
+      }
+      updateFromPointer(e.clientX, e.clientY);
+    });
+
+    card.addEventListener('pointerleave', function (e) {
+      if (e.pointerType === 'touch') return;
+      isHovering = false;
+      card.classList.remove('is-tilting');
+      targetRx = 0;
+      targetRy = 0;
+      targetReveal = 0;
+      targetSheen = 0;
+      targetSx = 0;
+      targetSy = 16;
+      ensureRunning();
+    });
+  }
+
+  // ===========================================================================
   // 8. SUBSYSTEM BOOTSTRAP
   // ===========================================================================
   function boot() {
-    lavaController = typeof window.initLavaLampBackground === 'function'
-      ? window.initLavaLampBackground()
+    lavaController = typeof window.initWaterBackdrop === 'function'
+      ? window.initWaterBackdrop()
       : null;
     initTheme();
     initIntroAnimation();
@@ -1368,6 +1375,7 @@ npm run dev</code></pre>
     initProjectDrawer();
     initCopyEmail();
     initStarlinkMiniDemo();
+    initContactPhotoCard();
   }
 
   if (document.readyState === 'loading') {
