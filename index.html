@@ -64,8 +64,8 @@
           return s.replace(/~and~/g, '&');
         }).join('?');
         var target = l.pathname.slice(0, -1) + decoded + l.hash;
-        if (target.indexOf('/starlink-surcharge-map') !== -1 || target.indexOf('/StarlinkSurchargeMap') !== -1) {
-          window.location.replace('/starlink-surcharge-map/');
+        if (target.indexOf('/starlink-map') !== -1 || target.indexOf('/starlink-surcharge-map') !== -1 || target.indexOf('/StarlinkSurchargeMap') !== -1) {
+          window.location.replace('/starlink-map/');
         } else {
           window.history.replaceState(null, null, target);
         }
@@ -737,7 +737,7 @@
       <div class="demo-modal-footer">
         <p class="demo-modal-instruction font-sans">Hover over regional cells to preview monthly fees, or drag to pan
           around.</p>
-        <a href="/starlink-surcharge-map" class="demo-modal-link font-mono">
+        <a href="/starlink-map" class="demo-modal-link font-mono">
           <span>Explore the Full Map</span>
         </a>
       </div>
@@ -754,7 +754,7 @@
   <!-- Dynamic Water Backdrop Engine -->
   <script src="water-backdrop.js?v=111"></script>
   <!-- Main Engine Script -->
-  <script src="script.js?v=99"></script>
+  <script src="script.js?v=100"></script>
 </body>
 
 </html>

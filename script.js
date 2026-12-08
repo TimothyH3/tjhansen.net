@@ -697,7 +697,7 @@ npm run dev</code></pre>
 
           <div class="readme-section">
             <h2 class="readme-h2">Explore Live</h2>
-            <p>View the live full-screen interactive map: <a href="/starlink-surcharge-map" class="readme-link">tjhansen.net/starlink-surcharge-map</a></p>
+            <p>View the live full-screen interactive map: <a href="/starlink-map" class="readme-link">tjhansen.net/starlink-map</a></p>
           </div>
         `
       }
