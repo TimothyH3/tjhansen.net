@@ -27,7 +27,7 @@
   --text-secondary: rgba(255, 255, 255, 0.74);
   --text-muted: rgba(255, 255, 255, 0.52);
 
-  --accent-secondary: #091939;
+  --accent-secondary: #154296;
 
   --asu-gold: #FFFFFF;
   --asu-maroon: #020815;
@@ -475,6 +475,10 @@ button {
   width: 100%;
   max-width: var(--max-width);
   margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   flex-shrink: 0;
 }
 
@@ -730,6 +734,108 @@ button {
 .hero-brand:hover {
   opacity: 1;
   color: var(--accent);
+}
+
+.hero-top-socials {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hero-social-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.hero-social-bubble {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-focus);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), 0 0 14px var(--accent-glow);
+  opacity: 0;
+  transform: scale(0.35);
+  transform-origin: center center;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+[data-theme="dark"] .hero-social-bubble {
+  border-color: rgba(74, 158, 255, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 16px rgba(56, 152, 255, 0.3);
+}
+
+.hero-social-btn svg {
+  position: relative;
+  z-index: 1;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-social-label {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px) scale(0.92);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.hero-social-btn:hover,
+.hero-social-btn:focus-visible {
+  color: var(--text-primary);
+}
+
+.hero-social-btn:hover .hero-social-bubble,
+.hero-social-btn:focus-visible .hero-social-bubble {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-social-btn:hover svg,
+.hero-social-btn:focus-visible svg {
+  transform: scale(1.06);
+}
+
+.hero-social-btn:hover .hero-social-label,
+.hero-social-btn:focus-visible .hero-social-label {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-social-bubble,
+  .hero-social-btn svg,
+  .hero-social-label {
+    transition: opacity 150ms ease;
+  }
+
+  .hero-social-bubble {
+    transform: scale(1);
+  }
+
+  .hero-social-label {
+    transform: translate(-50%, 0);
+  }
+
+  .hero-social-btn:hover svg,
+  .hero-social-btn:focus-visible svg {
+    transform: none;
+  }
 }
 
 .hero-grid {
@@ -1432,6 +1538,46 @@ button {
 
 .email-address {
   font-size: 0.92rem;
+  color: var(--text-primary);
+}
+
+.resume-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0.45rem 1.05rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.resume-btn svg {
+  color: var(--text-secondary);
+  transition: color 180ms ease;
+}
+
+.resume-btn:hover,
+.resume-btn:focus-visible {
+  background: var(--bg-card-hover);
+  border-color: var(--border-focus);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14), 0 0 12px var(--accent-glow);
+}
+
+[data-theme="dark"] .resume-btn:hover,
+[data-theme="dark"] .resume-btn:focus-visible {
+  border-color: rgba(74, 158, 255, 0.48);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 152, 255, 0.26);
+}
+
+.resume-btn:hover svg,
+.resume-btn:focus-visible svg {
   color: var(--text-primary);
 }
 

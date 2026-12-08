@@ -26,8 +26,8 @@
       bgTop: [0, 0, 0],
       bgMid: [1, 3, 8],
       bgBot: [2, 8, 21],
-      waterTop: [10, 26, 58],
-      waterDeep: [3, 10, 24]
+      waterTop: [17, 61, 143],
+      waterDeep: [4, 17, 50]
     },
     light: {
       bgTop: [240, 248, 255],
@@ -142,22 +142,27 @@
         float aa = max(0.0028, 1.8 / max(uResolution.y, 1.0));
         float backMask = smoothstep(backSurfY - aa * 2.4, backSurfY + aa * 2.4, uv.y);
 
-        vec3 dWaterBack = vec3(0.018, 0.052, 0.125);
+        vec3 dWaterBack = vec3(0.035, 0.145, 0.380);
         vec3 lWaterBack = vec3(0.600, 0.845, 0.990);
         vec3 backCol = mix(dWaterBack, lWaterBack, uTheme);
-        col = mix(col, backCol, backMask * mix(0.45, 0.42, uTheme));
+        col = mix(col, backCol, backMask * mix(0.50, 0.42, uTheme));
 
         // Primary simulated water body
         float surfY = 1.0 - clamp(uBaseDepth + hMain, 0.015, 1.40);
         float waterMask = smoothstep(surfY - aa, surfY + aa, uv.y);
 
+        // Soft neon blue atmospheric glow above the dark-mode waterline
+        float distAbove = max(0.0, surfY - uv.y);
+        float neonHalo = exp(-distAbove * 36.0) * (1.0 - waterMask) * (1.0 - uTheme);
+        col += vec3(0.110, 0.450, 0.980) * (neonHalo * 0.28);
+
         if (waterMask > 0.001) {
           float depthT = clamp((uv.y - surfY) / max(0.04, 1.0 - surfY), 0.0, 1.0);
-          float crestBand = exp(-max(0.0, uv.y - surfY) * 38.0);
+          float crestBand = exp(-max(0.0, uv.y - surfY) * 34.0);
 
-          vec3 dWaterTop  = vec3(0.036, 0.098, 0.228);
-          vec3 dWaterDeep = vec3(0.010, 0.032, 0.082);
-          vec3 dCrest     = vec3(0.072, 0.165, 0.340);
+          vec3 dWaterTop  = vec3(0.065, 0.240, 0.560);
+          vec3 dWaterDeep = vec3(0.016, 0.068, 0.195);
+          vec3 dCrest     = vec3(0.240, 0.620, 1.000);
 
           vec3 lWaterTop  = vec3(0.510, 0.824, 0.990);
           vec3 lWaterDeep = vec3(0.365, 0.745, 0.975);
@@ -169,10 +174,14 @@
             uTheme
           );
           vec3 crestCol = mix(dCrest, lCrest, uTheme);
-          waterBody = mix(waterBody, crestCol, crestBand * mix(0.45, 0.42, uTheme));
+          waterBody = mix(waterBody, crestCol, crestBand * mix(0.62, 0.42, uTheme));
 
-          col = mix(col, waterBody, waterMask * mix(0.94, 0.88, uTheme));
+          col = mix(col, waterBody, waterMask * mix(0.95, 0.88, uTheme));
         }
+
+        // Crisp neon crest meniscus gleam along the surface edge in dark mode
+        float neonRim = exp(-abs(uv.y - surfY) * 210.0) * (1.0 - uTheme);
+        col += vec3(0.320, 0.760, 1.000) * (neonRim * 0.36);
 
         float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
         col += dither * (1.2 / 255.0);
@@ -288,6 +297,25 @@
       ctx.lineTo(w, h);
       ctx.closePath();
       ctx.fill();
+
+      // Subtle neon blue crest glow in dark mode for Canvas 2D fallback
+      if (t < 0.95) {
+        const glowAlpha = (1 - t) * 0.75;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i < NODES; i++) {
+          const px = (i / (NODES - 1)) * w;
+          const surfY = h * (1 - clamp(state.baseDepth + state.heights[i], 0.015, 1.35));
+          if (i === 0) ctx.moveTo(px, surfY);
+          else ctx.lineTo(px, surfY);
+        }
+        ctx.shadowColor = `rgba(61, 158, 255, ${glowAlpha.toFixed(2)})`;
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = `rgba(110, 195, 255, ${(glowAlpha * 0.85).toFixed(2)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     resize();
@@ -313,8 +341,7 @@
     const nextHeights = new Float32Array(NODES);
     const renderHeights = new Float32Array(NODES);
     const pullProfile = new Float32Array(NODES);
-    const ambientWaves = [];
-    let nextWaveIn = 5.0 + Math.random() * 5.0;
+    const ripples = [];
 
     // Build zero-mean Gaussian pull profile centered at mouseX in [0, 1]
     function updatePullProfile(centerX) {
@@ -353,6 +380,12 @@
       mouseXTarget: 0.5,
       mouseX: 0.5,
       lastProfileMouseX: 0.5,
+      hasPointer: false,
+      prevPointerX: 0.5,
+      prevPointerY: 0.5,
+      lastRippleMs: 0,
+      lastRippleX: 0.5,
+      lastRippleY: 0.5,
       time: 0,
       rafId: null,
       lastTs: 0,
@@ -433,48 +466,57 @@
         }
       }
 
-      stepAmbientWaves(dt);
+      stepRipples(dt);
     }
 
-    function stepAmbientWaves(dt) {
-      nextWaveIn -= dt;
-      if (nextWaveIn <= 0) {
-        const width = 0.085 + Math.random() * 0.03;
-        ambientWaves.push({
-          pos: -width * 2.4,
-          speed: 0.42 + Math.random() * 0.14,
-          width,
-          amp: 0.011 + Math.random() * 0.0045
-        });
-        nextWaveIn = 5.0 + Math.random() * 5.0;
-      }
+    function sampleWaterHeight(normX) {
+      const fx = clamp(normX, 0, 1) * (NODES - 1);
+      const i0 = Math.floor(fx);
+      const i1 = Math.min(NODES - 1, i0 + 1);
+      return lerp(renderHeights[i0], renderHeights[i1], fx - i0);
+    }
 
-      for (let w = ambientWaves.length - 1; w >= 0; w--) {
-        ambientWaves[w].pos += ambientWaves[w].speed * dt;
-        if (ambientWaves[w].pos > 1.0 + ambientWaves[w].width * 2.6) {
-          ambientWaves.splice(w, 1);
+    function spawnEdgeRipple(x0, distMoved) {
+      if (isReducedMotion) return;
+      const strength = clamp(distMoved / 0.032, 0.75, 1.4);
+      if (ripples.length >= 10) ripples.shift();
+      ripples.push({
+        x0,
+        age: 0,
+        amp: 0.0088 * strength
+      });
+    }
+
+    function stepRipples(dt) {
+      for (let r = ripples.length - 1; r >= 0; r--) {
+        ripples[r].age += dt;
+        if (ripples[r].age >= 1.25) {
+          ripples.splice(r, 1);
         }
       }
 
-      if (ambientWaves.length === 0) {
+      if (ripples.length === 0) {
         renderHeights.set(heights);
         return;
       }
 
       const maxDip = Math.min(state.baseDepth * 0.84, 0.16);
+      const speed = 0.26;
+      const width = 0.045;
       for (let i = 0; i < NODES; i++) {
         const x = i / (NODES - 1);
-        let waveSum = 0;
-        for (let w = 0; w < ambientWaves.length; w++) {
-          const wave = ambientWaves[w];
-          const u = (x - wave.pos) / wave.width;
+        let rippleSum = 0;
+        for (let r = 0; r < ripples.length; r++) {
+          const rp = ripples[r];
+          const front = speed * rp.age;
+          const u = (Math.abs(x - rp.x0) - front) / width;
           if (Math.abs(u) < 3.0) {
-            // Zero-mean Ricker wavelet preserves bucket water volume while gliding left -> right
+            const fade = (1.0 - Math.exp(-rp.age * 28.0)) * Math.exp(-rp.age * 2.5);
             const u2 = u * u;
-            waveSum += wave.amp * (1.0 - 2.0 * u2) * Math.exp(-u2);
+            rippleSum += rp.amp * fade * (1.0 - 1.6 * u2) * Math.exp(-u2);
           }
         }
-        renderHeights[i] = clamp(heights[i] + waveSum, -maxDip, 0.24);
+        renderHeights[i] = clamp(heights[i] + rippleSum, -maxDip, 0.24);
       }
     }
 
@@ -522,13 +564,46 @@
     }
 
     function updateMouseFromEvent(e) {
-      if (e && typeof e.clientX === 'number') {
-        state.mouseXTarget = clamp(e.clientX / Math.max(1, state.vw), 0, 1);
+      if (!e || typeof e.clientX !== 'number') return;
+      const x = clamp(e.clientX / Math.max(1, state.vw), 0, 1);
+      state.mouseXTarget = x;
+
+      if (typeof e.clientY !== 'number') return;
+      const yFromBottom = 1.0 - clamp(e.clientY / Math.max(1, state.vh), 0, 1);
+      if (!state.hasPointer) {
+        state.prevPointerX = x;
+        state.prevPointerY = yFromBottom;
+        state.hasPointer = true;
+        return;
       }
+
+      const distMoved = Math.hypot(x - state.prevPointerX, yFromBottom - state.prevPointerY);
+      const midX = (x + state.prevPointerX) * 0.5;
+      const surfH = clamp(state.baseDepth + sampleWaterHeight(midX), 0.015, 1.40);
+
+      if (surfH > 0.01 && surfH < 0.995 && distMoved > 0.004) {
+        const prevDiff = state.prevPointerY - surfH;
+        const currDiff = yFromBottom - surfH;
+        const crossed = (prevDiff > 0 && currDiff <= 0) || (prevDiff < 0 && currDiff >= 0);
+        const inEdgeBand = Math.abs(currDiff) <= 0.022;
+        const nowMs = (window.performance && performance.now ? performance.now() : Date.now());
+        const sinceLast = nowMs - state.lastRippleMs;
+
+        if ((crossed && sinceLast >= 75) ||
+            (inEdgeBand && sinceLast >= 130 && Math.hypot(x - state.lastRippleX, yFromBottom - state.lastRippleY) >= 0.028)) {
+          spawnEdgeRipple(crossed ? midX : x, distMoved);
+          state.lastRippleMs = nowMs;
+          state.lastRippleX = x;
+          state.lastRippleY = yFromBottom;
+        }
+      }
+
+      state.prevPointerX = x;
+      state.prevPointerY = yFromBottom;
     }
 
-    window.addEventListener('pointermove', updateMouseFromEvent, { passive: true });
-    window.addEventListener('mousemove', updateMouseFromEvent, { passive: true });
+    const pointerMoveEvent = 'PointerEvent' in window ? 'pointermove' : 'mousemove';
+    window.addEventListener(pointerMoveEvent, updateMouseFromEvent, { passive: true });
 
     window.addEventListener('resize', () => {
       updateMetrics();
@@ -547,7 +622,7 @@
         if (isReducedMotion && state.rafId) {
           window.cancelAnimationFrame(state.rafId);
           state.rafId = null;
-          ambientWaves.length = 0;
+          ripples.length = 0;
           heights.fill(0);
           velocities.fill(0);
           renderHeights.fill(0);
