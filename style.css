@@ -826,6 +826,7 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .hero-social-bubble,
   .hero-social-btn svg,
   .hero-social-label {
@@ -849,7 +850,7 @@ button {
 .hero-grid {
   display: grid;
   grid-template-columns: 1fr;
-  width: 100%;
+  width: 150%;
 }
 
 @media (min-width: 860px) {
