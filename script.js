@@ -558,7 +558,7 @@
         subtitle: 'Community Aid Platform (ASU Capstone #38 - Team of 5 for Community Pay It Forward)',
         fileTag: 'README.md',
         image: 'assets/images/compass-map-preview.jpg',
-        repoUrl: 'https://github.com/Come-Together-Compass/Come-Together-Compass-Showcase',
+        repoUrl: 'https://github.com/Come-Together-Compass/Come-Together-Compass-Public',
         contentHtml: `
           <div class="readme-header">
             <h1 class="readme-h1">Come Together Compass</h1>
@@ -567,26 +567,26 @@
               <span class="readme-badge">Vue 3</span>
               <span class="readme-badge">TypeScript</span>
               <span class="readme-badge">Pinia</span>
-              <span class="readme-badge">Express.js</span>
+              <span class="readme-badge">Express 5</span>
+              <span class="readme-badge">Prisma</span>
               <span class="readme-badge">PostgreSQL</span>
-              <span class="readme-badge">Leaflet</span>
+              <span class="readme-badge">Python ETL</span>
             </div>
           </div>
 
           <div class="readme-section">
             <h2 class="readme-h2">Overview</h2>
-            <p>Senior Capstone project currently in development with a team of 5 engineers for the non-profit group Community Pay It Forward. A Vue 3 + Vite web platform that connects families and individuals with verified community resources through an interactive map, conversational guidance, and administrative verification.</p>
-            <p><strong>Mission:</strong> Turn everyday support into accessible community lifelines by helping people quickly discover local assistance programs without commercial API fees or tracking.</p>
+            <p>A community resource discovery platform built for Arizona State University Capstone (#38) with sponsor Community Pay It Forward. Connects individuals and families with verified food, housing, healthcare, crisis, and virtual support services without requiring accounts or collecting personal data.</p>
+            <p><strong>Public Hosting Notice:</strong> Hosted publicly with the explicit approval of the project sponsor as a non-commercial educational platform.</p>
           </div>
 
           <div class="readme-section">
             <h2 class="readme-h2">Key Features</h2>
             <ul class="readme-list">
-              <li><strong>Interactive Resource Map:</strong> Search and filter community resources by category and proximity with Leaflet and OpenStreetMap raster tiles.</li>
-              <li><strong>Zero-Fee Federal Geocoding:</strong> Bypasses commercial mapping charges by querying public U.S. Census Bureau REST geocoding services directly.</li>
-              <li><strong>Memory-Only Privacy (Pinia):</strong> Volatile session state holds user coordinates and intake responses strictly in RAM—ensuring zero persistent tracking or disk storage.</li>
-              <li><strong>Instant Crisis Escalation:</strong> Rapid one-click bridge to the 988 Suicide & Crisis Lifeline with automatic in-memory session purge.</li>
-              <li><strong>Admin Verification Portal:</strong> Role-based access control allowing verified partners to update, approve, and curate food pantry, shelter, and medical listings.</li>
+              <li><strong>Interactive Resource Map:</strong> Vue 3 and Leaflet map supporting live search, category/tag filters, proximity sorting, and preference-based ranking.</li>
+              <li><strong>Privacy-First Chatbot:</strong> Local Pinia session state (with optional tab-scoped sessionStorage resume cleared on tab close) and crisis keyword detection surfacing 911/988/hotline resources immediately.</li>
+              <li><strong>Automated Python ETL Pipeline:</strong> Ingests public records from IRS 990 BMF, ProPublica, HUD, SAMHSA, and OSM Overpass into an Open Referral relational schema with automated deduplication and U.S. Census Bureau geocoding.</li>
+              <li><strong>Validated REST API:</strong> Express 5 backend guarded by Zod schemas and parameterized Prisma queries against <code>flattened_resources_view</code>.</li>
             </ul>
           </div>
 
@@ -600,33 +600,33 @@
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Front-end</td><td>Vue 3 (Composition API, SFCs), Vite</td></tr>
-                <tr><td>State &amp; Store</td><td>Pinia (Volatile memory session)</td></tr>
-                <tr><td>Maps &amp; Spatial</td><td>Leaflet, OpenStreetMap, U.S. Census Bureau API</td></tr>
-                <tr><td>Backend API</td><td>Node.js, Express.js (RESTful routes)</td></tr>
-                <tr><td>Database &amp; ORM</td><td>PostgreSQL, Prisma ORM</td></tr>
-                <tr><td>Testing &amp; CI</td><td>Vitest, GitHub Actions CI/CD</td></tr>
+                <tr><td>Front-end</td><td>Vue 3 (Composition API, Vite), TypeScript</td></tr>
+                <tr><td>State &amp; Privacy</td><td>Pinia (Memory-first session, zero tracking DB)</td></tr>
+                <tr><td>Maps &amp; Geocoding</td><td>Leaflet, OpenStreetMap, U.S. Census Bureau API</td></tr>
+                <tr><td>Backend &amp; Data</td><td>Express 5, Zod, Prisma ORM, PostgreSQL</td></tr>
+                <tr><td>ETL Pipeline</td><td>Python 3.10+ (IRS 990, SAMHSA, HUD, Open Referral)</td></tr>
+                <tr><td>Testing</td><td>Vitest, Cypress E2E</td></tr>
               </tbody>
             </table>
           </div>
 
           <div class="readme-section">
             <h2 class="readme-h2">Getting Started</h2>
-            <p>Prerequisites: Node.js 20+ and PostgreSQL 14+.</p>
+            <p>Prerequisites: Node.js 20+, PostgreSQL 14+, and Python 3.10+ (optional for ETL).</p>
             <pre class="readme-code"><code># Clone repository
-git clone https://github.com/TimothyH3/come-together-compass.git
-cd come-together-compass
+git clone https://github.com/Come-Together-Compass/Come-Together-Compass-Public.git
+cd Come-Together-Compass-Public
 
-# Install dependencies
+# Install dependencies &amp; configure environment
 npm install
-
-# Configure environment variables
 cp .env.template .env
 
-# Run database migrations
+# Migrate and seed database
 npx prisma migrate dev
+npx prisma db seed
 
-# Start development server
+# Run API server (4000) &amp; Vite client (5173)
+npm run server
 npm run dev</code></pre>
           </div>
         `
