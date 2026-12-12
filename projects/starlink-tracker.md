@@ -1,4 +1,4 @@
-# Starlink Map
+# Starlink Residential Price Map
 
 **An interactive regional pricing map built to compare monthly Starlink service rates, regional discounts, and congestion fees while planning full-time travel.**
 
@@ -6,7 +6,7 @@
 
 * **Stack:** Leaflet, Uber H3, Supabase (PostgreSQL / PostGIS), Cloudflare Workers
 
-Checking Starlink availability and monthly pricing across multiple destinations normally requires typing in individual street addresses one by one. Starlink Map visualizes regional pricing tiers on a single map so full-time travelers and remote workers can plan internet costs before deciding where to head next.
+Checking Starlink availability and monthly pricing across multiple destinations normally requires typing in individual street addresses one by one. This map visualizes regional pricing tiers on a single map so full-time travelers and remote workers can plan internet costs before deciding where to head next.
 
 ![](assets/images/map-hexes.jpeg)
 
