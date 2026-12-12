@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#0B1220"/>
+  <text x="48" y="64" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="24" font-weight="700">Regional Pricing Tiers Across the U.S. (Placeholder)</text>
+  <text x="48" y="92" fill="#94A3B8" font-family="Inter, sans-serif" font-size="15">Quick breakdown of monthly plans &amp; upfront demand adjustments by cell capacity</text>
+  <rect x="48" y="128" width="272" height="356" rx="14" fill="#111A2E" stroke="#10B981" stroke-opacity="0.55" stroke-width="1.5"/>
+  <circle cx="88" cy="172" r="14" fill="#10B981"/>
+  <text x="114" y="178" fill="#ECFDF5" font-family="Inter, sans-serif" font-size="18" font-weight="700">Discounted</text>
+  <text x="74" y="232" fill="#34D399" font-family="Inter, sans-serif" font-size="34" font-weight="700">$27.50–$55</text>
+  <text x="74" y="260" fill="#94A3B8" font-family="Inter, sans-serif" font-size="14">per month</text>
+  <text x="74" y="314" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• High available cell capacity</text>
+  <text x="74" y="344" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Zero congestion surcharge</text>
+  <text x="74" y="374" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Ideal for budget travel stops</text>
+  <rect x="344" y="128" width="272" height="356" rx="14" fill="#111A2E" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.5"/>
+  <circle cx="384" cy="172" r="14" fill="#38BDF8"/>
+  <text x="410" y="178" fill="#F0F9FF" font-family="Inter, sans-serif" font-size="18" font-weight="700">Standard</text>
+  <text x="370" y="232" fill="#38BDF8" font-family="Inter, sans-serif" font-size="34" font-weight="700">$120 / mo</text>
+  <text x="370" y="260" fill="#94A3B8" font-family="Inter, sans-serif" font-size="14">baseline residential rate</text>
+  <text x="370" y="314" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Balanced local demand</text>
+  <text x="370" y="344" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• No extra demand fees</text>
+  <text x="370" y="374" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Broad U.S. coverage</text>
+  <rect x="640" y="128" width="272" height="356" rx="14" fill="#111A2E" stroke="#F97316" stroke-opacity="0.65" stroke-width="1.5"/>
+  <circle cx="680" cy="172" r="14" fill="#F97316"/>
+  <text x="706" y="178" fill="#FFF7ED" font-family="Inter, sans-serif" font-size="18" font-weight="700">High Demand</text>
+  <text x="666" y="232" fill="#FB923C" font-family="Inter, sans-serif" font-size="34" font-weight="700">$130–$170+</text>
+  <text x="666" y="260" fill="#94A3B8" font-family="Inter, sans-serif" font-size="14">plus congestion adjustments</text>
+  <text x="666" y="314" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Near-capacity metro cells</text>
+  <text x="666" y="344" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Upfront hardware fees possible</text>
+  <text x="666" y="374" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">• Shows nearby cheaper zones</text>
+</svg>

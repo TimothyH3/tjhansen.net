@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Main Stylesheet (bump query ?v= to clear browser cache on updates) -->
-  <link rel="stylesheet" href="style.css?v=103">
+  <link rel="stylesheet" href="style.css?v=107">
 </head>
 
 <body>
@@ -254,50 +254,20 @@
                    PROJECT 1: Come Together Compass
                    =========================================================== -->
               <article class="project-bento-card" data-project-key="compass">
-                <a href="https://github.com/Come-Together-Compass/Come-Together-Compass-Public" target="_blank"
-                  rel="noopener noreferrer" class="project-media-link"
-                  aria-label="View Come Together Compass on GitHub">
+                <div class="project-media-link">
                   <div class="project-media-wrapper">
                     <img src="assets/images/compass-thumbnail.jpg" alt="Come Together Compass Platform Preview"
                       class="project-card-image" loading="lazy">
                   </div>
-                </a>
+                </div>
                 <h3 class="bento-title">Come Together Compass</h3>
                 <p class="bento-desc">A community resource platform built with five engineers for Community Pay It
                   Forward
                   to connect individuals with local assistance programs and emergency lifelines.
                 </p>
-                <button class="bento-expand-btn" aria-expanded="false"
-                  aria-label="Toggle features for Come Together Compass">
-                  <span class="expand-label">Details</span>
-                  <svg class="expand-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </button>
-                <div class="bento-expandable-body" aria-hidden="true">
-                  <div class="bento-expandable-inner">
-                    <ul class="bento-bullet-list">
-                      <li><span class="bullet">•</span><span><strong>Focus on Privacy:</strong>
-                          Minimal data persistence with optional user preferences. All chat features are processed
-                          locally
-                          in a Pinia store, and chat history is never saved.
-                        </span></li>
-                      <li><span class="bullet">•</span><span><strong>Built without API or License Fees:</strong>
-                          Integrates
-                          public
-                          U.S. Census Bureau geocoding and Leaflet/OSM without reliance on proprietary mapping
-                          services.</span></li>
-                      <li><span class="bullet">•</span><span><strong>Relevant Results:</strong> Feature
-                          chatbot assistant, preference-scored suggestions, and an administrative portal for listing
-                          verification.</span></li>
-                    </ul>
-                  </div>
-                </div>
                 <div class="bento-actions">
                   <button class="inspect-btn" data-project="compass">
-                    <span>README</span>
+                    <span>Details</span>
                   </button>
                   <a href="https://github.com/Come-Together-Compass/Come-Together-Compass-Public" target="_blank"
                     rel="noopener noreferrer" class="code-link">
@@ -315,7 +285,7 @@
                    =========================================================== -->
               <article class="project-bento-card" data-project-key="starlink-tracker">
                 <!-- Interactive Lightweight Telemetry Demo (No external map API) -->
-                <div class="starlink-mini-demo" id="starlink-mini-demo" title="Click to expand interactive preview">
+                <div class="starlink-mini-demo" id="starlink-mini-demo">
                   <div class="demo-viewport" id="demo-viewport">
                     <div class="demo-stage" id="demo-stage">
                       <img src="assets/images/starlink-demo-map.jpg" alt="Regional Starlink price map"
@@ -334,32 +304,9 @@
                 <h3 class="bento-title">Starlink Residential Cost Map</h3>
                 <p class="bento-desc">An interactive regional price map built to track varying Starlink residential
                   rates ($27.50 to $170+/mo) ahead of frequent moves.</p>
-                <button class="bento-expand-btn" aria-expanded="false"
-                  aria-label="Toggle features for Starlink Residential Cost Map">
-                  <span class="expand-label">Details</span>
-                  <svg class="expand-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                    aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9"></polyline>
-                  </svg>
-                </button>
-                <div class="bento-expandable-body" aria-hidden="true">
-                  <div class="bento-expandable-inner">
-                    <ul class="bento-bullet-list">
-                      <li><span class="bullet">•</span><span><strong>Visual cell map:</strong> Renders hexagonal cells
-                          and
-                          pricing zones ($27.50–$55 discount, $120 standard, and congested rates) so travelers know what
-                          to
-                          expect before moving.</span></li>
-                      <li><span class="bullet">•</span><span><strong>Lightweight design:</strong> Uses PostGIS caching
-                          within 25km and a quiet 10-minute edge job so queries stay fast without burdening Starlink's
-                          servers.</span></li>
-                    </ul>
-                  </div>
-                </div>
                 <div class="bento-actions">
                   <button class="inspect-btn" data-project="starlink-tracker">
-                    <span>README</span>
+                    <span>Details</span>
                   </button>
                   <a href="https://github.com/TimothyH3/Starlink-Price-Map" target="_blank" rel="noopener noreferrer"
                     class="code-link">
@@ -709,40 +656,26 @@
   </main>
 
   <!-- =========================================================================
-       ARCHITECTURAL SPECIFICATION DRAWER
+       PROJECT OVERVIEW DRAWER
        ========================================================================= -->
   <aside class="spec-drawer-backdrop" id="spec-drawer-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
     <div class="spec-drawer" id="spec-drawer">
       <div class="drawer-header">
-        <span class="drawer-tag" id="drawer-file-tag">README.md</span>
+        <span class="drawer-tag" id="drawer-file-tag">Overview</span>
       </div>
       <div class="drawer-content" id="drawer-content">
         <!-- Injected dynamically via script.js -->
       </div>
+      <a href="https://github.com/TimothyH3" target="_blank" rel="noopener noreferrer"
+        class="drawer-floating-github" id="drawer-floating-github" aria-label="View Repository on GitHub">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+          <path
+            d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+        </svg>
+        <span class="drawer-github-label">View Repository on GitHub</span>
+      </a>
     </div>
   </aside>
-
-  <!-- =========================================================================
-       STARLINK DEMO POPUP MODAL
-       ========================================================================= -->
-  <div class="demo-modal-backdrop" id="demo-modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true">
-    <div class="demo-modal-card">
-      <div class="demo-modal-header">
-        <span class="demo-modal-tag font-mono">Starlink Price Map Preview</span>
-        <button class="demo-modal-close" id="demo-modal-close" aria-label="Close preview">✕</button>
-      </div>
-      <div class="demo-modal-body" id="demo-modal-slot">
-        <!-- Enlarged interactive map viewport mounts here when opened -->
-      </div>
-      <div class="demo-modal-footer">
-        <p class="demo-modal-instruction font-sans">Hover over regional cells to preview monthly fees, or drag to pan
-          around.</p>
-        <a href="/starlink-map" class="demo-modal-link font-mono">
-          <span>Explore the Full Map</span>
-        </a>
-      </div>
-    </div>
-  </div>
 
   <!-- =========================================================================
        TOAST NOTIFICATION (Copy Email Confirmation)
@@ -754,7 +687,7 @@
   <!-- Dynamic Water Backdrop Engine -->
   <script src="water-backdrop.js?v=111"></script>
   <!-- Main Engine Script -->
-  <script src="script.js?v=101"></script>
+  <script src="script.js?v=105"></script>
   <!-- Privacy-First Analytics -->
   <script defer src="analytics.js?v=1"></script>
 </body>

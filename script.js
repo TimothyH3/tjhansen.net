@@ -474,265 +474,272 @@
   }
 
   // ===========================================================================
-  // 4B. EXPANDABLE BENTO PROJECT CARDS
-  // ===========================================================================
-  function initBentoCardExpansion() {
-    const cards = document.querySelectorAll('.project-bento-card');
-
-    function collapseCard(c) {
-      c.classList.remove('is-expanded');
-      const btn = c.querySelector('.bento-expand-btn');
-      const body = c.querySelector('.bento-expandable-body');
-      if (btn) {
-        btn.setAttribute('aria-expanded', 'false');
-      }
-      if (body) {
-        body.setAttribute('aria-hidden', 'true');
-      }
-    }
-
-    function expandCard(c) {
-      c.classList.add('is-expanded');
-      const btn = c.querySelector('.bento-expand-btn');
-      const body = c.querySelector('.bento-expandable-body');
-      if (btn) {
-        btn.setAttribute('aria-expanded', 'true');
-      }
-      if (body) {
-        body.setAttribute('aria-hidden', 'false');
-      }
-    }
-
-    cards.forEach(card => {
-      const toggleBtn = card.querySelector('.bento-expand-btn');
-
-      function handleToggle() {
-        const willExpand = !card.classList.contains('is-expanded');
-
-        // Close any other open card so only one card is expanded at a time
-        cards.forEach(otherCard => {
-          if (otherCard !== card && otherCard.classList.contains('is-expanded')) {
-            collapseCard(otherCard);
-          }
-        });
-
-        if (willExpand) {
-          expandCard(card);
-        } else {
-          collapseCard(card);
-        }
-
-        // Update document scroll geometry after height transition
-        setTimeout(() => {
-          if (typeof measureLayoutGeometry === 'function') {
-            measureLayoutGeometry();
-          }
-        }, 300);
-      }
-
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          handleToggle();
-        });
-      }
-
-      card.addEventListener('click', (e) => {
-        // Only toggle card expansion if user didn't click links, inspect/readme button, or interactive demo
-        if (e.target.closest('a') || e.target.closest('.inspect-btn') || e.target.closest('.starlink-mini-demo')) {
-          return;
-        }
-        handleToggle();
-      });
-    });
-  }
-
-  // ===========================================================================
-  // 5. ARCHITECTURAL SPECIFICATION DRAWER CONTROLLER
+  // 5. PROJECT OVERVIEW DRAWER CONTROLLER
   // ===========================================================================
   function initProjectDrawer() {
-    const readmeDatabase = {
+    const projectSources = {
       'compass': {
-        title: 'Come Together Compass',
-        subtitle: 'Community Aid Platform (ASU Capstone #38 - Team of 5 for Community Pay It Forward)',
-        fileTag: 'README.md',
-        image: 'assets/images/compass-map-preview.jpg',
-        repoUrl: 'https://github.com/Come-Together-Compass/Come-Together-Compass-Public',
-        contentHtml: `
-          <div class="readme-header">
-            <h1 class="readme-h1">Come Together Compass</h1>
-            <p class="readme-subtitle">Community Pay It Forward – ASU Capstone #38 (Team of 5)</p>
-            <div class="readme-badges">
-              <span class="readme-badge">Vue 3</span>
-              <span class="readme-badge">TypeScript</span>
-              <span class="readme-badge">Pinia</span>
-              <span class="readme-badge">Express 5</span>
-              <span class="readme-badge">Prisma</span>
-              <span class="readme-badge">PostgreSQL</span>
-              <span class="readme-badge">Python ETL</span>
-            </div>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Overview</h2>
-            <p>A community resource discovery platform built for Arizona State University Capstone (#38) with sponsor Community Pay It Forward. Connects individuals and families with verified food, housing, healthcare, crisis, and virtual support services without requiring accounts or collecting personal data.</p>
-            <p><strong>Public Hosting Notice:</strong> Hosted publicly with the explicit approval of the project sponsor as a non-commercial educational platform.</p>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Key Features</h2>
-            <ul class="readme-list">
-              <li><strong>Interactive Resource Map:</strong> Vue 3 and Leaflet map supporting live search, category/tag filters, proximity sorting, and preference-based ranking.</li>
-              <li><strong>Privacy-First Chatbot:</strong> Local Pinia session state (with optional tab-scoped sessionStorage resume cleared on tab close) and crisis keyword detection surfacing 911/988/hotline resources immediately.</li>
-              <li><strong>Automated Python ETL Pipeline:</strong> Ingests public records from IRS 990 BMF, ProPublica, HUD, SAMHSA, and OSM Overpass into an Open Referral relational schema with automated deduplication and U.S. Census Bureau geocoding.</li>
-              <li><strong>Validated REST API:</strong> Express 5 backend guarded by Zod schemas and parameterized Prisma queries against <code>flattened_resources_view</code>.</li>
-            </ul>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Architecture &amp; Tech Stack</h2>
-            <table class="readme-table">
-              <thead>
-                <tr>
-                  <th>Layer</th>
-                  <th>Technology</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Front-end</td><td>Vue 3 (Composition API, Vite), TypeScript</td></tr>
-                <tr><td>State &amp; Privacy</td><td>Pinia (Memory-first session, zero tracking DB)</td></tr>
-                <tr><td>Maps &amp; Geocoding</td><td>Leaflet, OpenStreetMap, U.S. Census Bureau API</td></tr>
-                <tr><td>Backend &amp; Data</td><td>Express 5, Zod, Prisma ORM, PostgreSQL</td></tr>
-                <tr><td>ETL Pipeline</td><td>Python 3.10+ (IRS 990, SAMHSA, HUD, Open Referral)</td></tr>
-                <tr><td>Testing</td><td>Vitest, Cypress E2E</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Getting Started</h2>
-            <p>Prerequisites: Node.js 20+, PostgreSQL 14+, and Python 3.10+ (optional for ETL).</p>
-            <pre class="readme-code"><code># Clone repository
-git clone https://github.com/Come-Together-Compass/Come-Together-Compass-Public.git
-cd Come-Together-Compass-Public
-
-# Install dependencies &amp; configure environment
-npm install
-cp .env.template .env
-
-# Migrate and seed database
-npx prisma migrate dev
-npx prisma db seed
-
-# Run API server (4000) &amp; Vite client (5173)
-npm run server
-npm run dev</code></pre>
-          </div>
-        `
+        mdPath: 'projects/compass.md',
+        repoUrl: 'https://github.com/Come-Together-Compass/Come-Together-Compass-Public'
       },
       'starlink-tracker': {
-        title: 'Starlink Residential Cost Map',
-        subtitle: 'Nationwide Geospatial Price & Surcharge Tracker',
-        fileTag: 'README.md',
-        image: 'assets/images/starlink-map-preview.jpg',
-        repoUrl: 'https://github.com/TimothyH3/Starlink-Price-Map',
-        contentHtml: `
-          <div class="readme-header">
-            <h1 class="readme-h1">Starlink Price Map</h1>
-            <p class="readme-subtitle">Geospatial map tracking Starlink Residential monthly service costs, regional pricing tiers, and demand surcharges across the United States.</p>
-            <div class="readme-badges">
-              <span class="readme-badge">Cloudflare Workers</span>
-              <span class="readme-badge">TypeScript</span>
-              <span class="readme-badge">Supabase PostGIS</span>
-              <span class="readme-badge">Uber H3</span>
-              <span class="readme-badge">Leaflet</span>
-            </div>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">About The Project</h2>
-            <p>This application maps Starlink Residential service pricing across the continental United States. It identifies regional price adjustments, base rates, upfront hardware surcharges, and cell capacity statuses.</p>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Why I Built This</h2>
-            <p>I travel full-time and frequently change my Starlink Residential service address to stay connected. Starlink monthly rates vary depending on location:</p>
-            <ul class="readme-list">
-              <li><strong>Discounted regions:</strong> Cost between $27.50 and $55.00/month.</li>
-              <li><strong>Standard regions:</strong> Cost $120.00/month.</li>
-              <li><strong>Congested / High-Demand regions:</strong> Incur a monthly surcharge reaching $130–$170+/month plus upfront hardware adjustment fees.</li>
-            </ul>
-            <p>Because Starlink does not provide a public pricing map, finding low-cost service areas previously required repeatedly entering dummy addresses into their signup form. I engineered this tool to visualize and forecast internet expenses along my route.</p>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Respectful Server Traffic Methods</h2>
-            <p>To respect Starlink's servers and prevent unnecessary load, the system implements polite data collection and aggressive spatial caching:</p>
-            <ul class="readme-list">
-              <li><strong>Conservative Edge Cron:</strong> A scheduled Cloudflare Worker runs once every 10 minutes (6 queries per hour, occasionally up to 12).</li>
-              <li><strong>PostGIS Spatial Proximity Caching:</strong> When an address or cell is queried, the database first searches within a 25km radius. Existing data is reused without querying upstream servers.</li>
-              <li><strong>Water Body &amp; Boundary Exclusion:</strong> Ray-casting filters skip cell coordinates over oceans and large bodies of water (such as the Great Lakes).</li>
-            </ul>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Built With</h2>
-            <table class="readme-table">
-              <thead>
-                <tr>
-                  <th>Component</th>
-                  <th>Technology</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>Hexagonal Indexing</td><td>Uber H3 (Resolution 5 cells, ~12.5 km circumradius)</td></tr>
-                <tr><td>Spatial Database</td><td>Supabase PostgreSQL with PostGIS extension</td></tr>
-                <tr><td>Edge Micro-Sampling</td><td>Cloudflare Workers (TypeScript)</td></tr>
-                <tr><td>Interactive Map</td><td>Leaflet, OpenStreetMap raster tiles</td></tr>
-                <tr><td>Search &amp; Geocoding</td><td>OpenStreetMap Nominatim with debounced autocomplete</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="readme-section">
-            <h2 class="readme-h2">Explore Live</h2>
-            <p>View the live full-screen interactive map: <a href="/starlink-map" class="readme-link">tjhansen.net/starlink-map</a></p>
-          </div>
-        `
+        mdPath: 'projects/starlink-tracker.md',
+        repoUrl: 'https://github.com/TimothyH3/Starlink-Price-Map'
       }
     };
+    const overviewCache = {};
+    let activeRequestId = 0;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMd(text) {
+      let html = escapeHtml(text);
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="readme-link">$1</a>');
+      return html;
+    }
+
+    function parseProjectMarkdown(raw) {
+      const normalized = raw.replace(/\r\n/g, '\n');
+      const meta = { highlights: [], tools: [] };
+      let body = normalized;
+
+      const fmMatch = normalized.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+      if (fmMatch) {
+        const fmLines = fmMatch[1].split('\n');
+        body = fmMatch[2];
+        let currentListKey = null;
+        for (const line of fmLines) {
+          const itemMatch = line.match(/^\s+-\s+(.+)$/);
+          if (itemMatch && currentListKey) {
+            const parts = itemMatch[1].split('|').map(s => s.trim());
+            if (currentListKey === 'highlights' && parts.length >= 2) {
+              meta.highlights.push({ label: parts[0], value: parts.slice(1).join(' | ') });
+            }
+            continue;
+          }
+          const kvMatch = line.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+          if (kvMatch) {
+            const k = kvMatch[1].trim();
+            const v = kvMatch[2].trim();
+            if (!v) {
+              currentListKey = k;
+            } else {
+              currentListKey = null;
+              if (k === 'tools') {
+                meta.tools = v.split(',').map(s => s.trim()).filter(Boolean);
+              } else {
+                meta[k] = v;
+              }
+            }
+          }
+        }
+      }
+
+      const sections = [];
+      let currentSection = { heading: '', blocks: [] };
+      let listItems = [];
+      let galleryItems = [];
+
+      function flushLists() {
+        if (listItems.length) {
+          currentSection.blocks.push({ type: 'list', items: listItems });
+          listItems = [];
+        }
+        if (galleryItems.length) {
+          currentSection.blocks.push({ type: 'gallery', items: galleryItems });
+          galleryItems = [];
+        }
+      }
+
+      for (const line of body.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushLists();
+          continue;
+        }
+        const hMatch = trimmed.match(/^(#{1,3})\s*(.+)$/);
+        if (hMatch) {
+          flushLists();
+          if (currentSection.heading || currentSection.blocks.length) {
+            sections.push(currentSection);
+          }
+          currentSection = { headingLevel: hMatch[1].length, heading: hMatch[2].trim(), blocks: [] };
+          continue;
+        }
+        const imgMatch = trimmed.match(/^(?:-\s+)?!\[([^\]]*)\]\(([^)]+)\)(?:\s*\|\s*(.+))?$/);
+        if (imgMatch) {
+          if (listItems.length) flushLists();
+          galleryItems.push({
+            alt: imgMatch[1].trim(),
+            src: imgMatch[2].trim(),
+            caption: (imgMatch[3] || imgMatch[1] || '').trim()
+          });
+          continue;
+        }
+        const liMatch = trimmed.match(/^-\s+(.+)$/);
+        if (liMatch) {
+          if (galleryItems.length) flushLists();
+          listItems.push(liMatch[1].trim());
+          continue;
+        }
+        flushLists();
+        currentSection.blocks.push({ type: 'p', text: trimmed });
+      }
+      flushLists();
+      if (currentSection.heading || currentSection.blocks.length) {
+        sections.push(currentSection);
+      }
+
+      return { meta, sections };
+    }
+
+    function renderOverviewHtml(parsed) {
+      const { meta, sections } = parsed;
+      const badgesHtml = meta.tools.length
+        ? `<div class="readme-badges">${meta.tools.map(t => `<span class="readme-badge">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+
+      const highlightsHtml = meta.highlights.length
+        ? `
+          <div class="overview-highlights">
+            ${meta.highlights.map(h => `
+              <div class="overview-stat">
+                <span class="overview-stat-label">${escapeHtml(h.label)}</span>
+                <span class="overview-stat-val">${escapeHtml(h.value)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `
+        : '';
+
+      const sectionsHtml = sections.map(sec => {
+        const blocksHtml = sec.blocks.map(b => {
+          if (b.type === 'p') return `<p>${formatInlineMd(b.text)}</p>`;
+          if (b.type === 'list') {
+            return `<ul class="readme-list">${b.items.map(it => `<li>${formatInlineMd(it)}</li>`).join('')}</ul>`;
+          }
+          if (b.type === 'gallery') {
+            return `
+              <div class="overview-gallery">
+                ${b.items.map(shot => `
+                  <figure class="overview-shot-card">
+                    <div class="overview-shot-frame">
+                      <img src="${escapeHtml(shot.src)}" alt="${escapeHtml(shot.alt)}" class="overview-shot-img" loading="lazy">
+                    </div>
+                    <figcaption class="overview-shot-caption">${escapeHtml(shot.caption)}</figcaption>
+                  </figure>
+                `).join('')}
+              </div>
+            `;
+          }
+          return '';
+        }).join('');
+
+        const tag = 'h' + (sec.headingLevel || 2);
+        return `
+          <div class="readme-section">
+            ${sec.heading ? `<${tag} class="readme-${tag}">${formatInlineMd(sec.heading)}</${tag}>` : ''}
+            ${blocksHtml}
+          </div>
+        `;
+      }).join('');
+
+      const bannerHtml = meta.banner
+        ? `
+          <figure class="overview-hero-figure">
+            <div class="readme-doc-banner">
+              <img src="${escapeHtml(meta.banner)}" alt="${escapeHtml(meta.title || '')}" class="readme-banner-img">
+            </div>
+            ${meta.bannerCaption ? `<figcaption class="overview-shot-caption">${escapeHtml(meta.bannerCaption)}</figcaption>` : ''}
+          </figure>
+        `
+        : '';
+
+      const footerHtml = meta.liveUrl
+        ? `
+          <div class="readme-footer-actions">
+            <a href="${escapeHtml(meta.liveUrl)}" class="minimal-btn resume-btn"><span>Explore Live Map</span></a>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="readme-doc-container">
+          ${bannerHtml}
+          <div class="readme-header">
+            <h1 class="readme-h1">${escapeHtml(meta.title || '')}</h1>
+            ${meta.subtitle ? `<p class="readme-subtitle">${escapeHtml(meta.subtitle)}</p>` : ''}
+            ${badgesHtml}
+          </div>
+          ${highlightsHtml}
+          ${sectionsHtml}
+          ${footerHtml}
+        </div>
+      `;
+    }
 
     const drawerBackdrop = document.getElementById('spec-drawer-backdrop');
     const drawerCloseBtn = document.getElementById('drawer-close-btn');
     const drawerContent = document.getElementById('drawer-content');
     const drawerFileTag = document.getElementById('drawer-file-tag');
+    const drawerFloatingGithub = document.getElementById('drawer-floating-github');
 
-    function openDrawer(key) {
-      const data = readmeDatabase[key];
-      if (!data || !drawerContent) return;
+    async function openDrawer(key) {
+      const source = projectSources[key];
+      if (!source || !drawerContent) return;
 
-      if (drawerFileTag) drawerFileTag.textContent = data.fileTag || 'README.md';
-
-      drawerContent.innerHTML = `
-        <div class="readme-doc-container">
-          <div class="readme-doc-banner">
-            <img src="${data.image}" alt="${data.title}" class="readme-banner-img">
-          </div>
-          ${data.contentHtml}
-          <div class="readme-footer-actions">
-            <a href="${data.repoUrl || 'https://github.com/TimothyH3'}" target="_blank" rel="noopener noreferrer" class="minimal-btn primary-btn">
-              <span>View Repository on GitHub</span>
-            </a>
-          </div>
-        </div>
-      `;
+      const reqId = ++activeRequestId;
+      if (drawerFileTag) drawerFileTag.textContent = 'Project Overview';
+      if (drawerFloatingGithub) {
+        drawerFloatingGithub.setAttribute('href', source.repoUrl || 'https://github.com/TimothyH3');
+      }
+      drawerContent.scrollTop = 0;
 
       if (drawerBackdrop) {
         drawerBackdrop.classList.add('open');
         drawerBackdrop.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
       }
+
+      if (!overviewCache[key]) {
+        drawerContent.innerHTML = `<div class="readme-doc-container"><p class="readme-subtitle">Loading overview...</p></div>`;
+        try {
+          const res = await fetch(source.mdPath, { cache: 'no-cache' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const mdText = await res.text();
+          overviewCache[key] = parseProjectMarkdown(mdText);
+        } catch (err) {
+          if (reqId !== activeRequestId) return;
+          drawerContent.innerHTML = `
+            <div class="readme-doc-container">
+              <p class="readme-subtitle">Could not load <code>${escapeHtml(source.mdPath)}</code> directly. View the project repository below.</p>
+              <div class="readme-footer-actions">
+                <a href="${escapeHtml(source.repoUrl)}" target="_blank" rel="noopener noreferrer" class="minimal-btn primary-btn">
+                  <span>View Repository on GitHub</span>
+                </a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      if (reqId !== activeRequestId) return;
+      const parsed = overviewCache[key];
+      if (drawerFileTag) drawerFileTag.textContent = parsed.meta.tag || 'Project Overview';
+      if (drawerFloatingGithub) {
+        drawerFloatingGithub.setAttribute('href', parsed.meta.repoUrl || source.repoUrl || 'https://github.com/TimothyH3');
+      }
+      drawerContent.innerHTML = renderOverviewHtml(parsed);
+      drawerContent.scrollTop = 0;
 
       const innerClose = drawerContent.querySelector('#inner-drawer-close');
       if (innerClose) innerClose.addEventListener('click', closeDrawer);
@@ -750,6 +757,18 @@ npm run dev</code></pre>
         e.preventDefault();
         e.stopPropagation();
         const key = btn.getAttribute('data-project');
+        if (key) openDrawer(key);
+      });
+    });
+
+    document.querySelectorAll('.project-bento-card').forEach(card => {
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('.code-link')) return;
+        if (card.dataset.suppressClick === '1') {
+          card.dataset.suppressClick = '';
+          return;
+        }
+        const key = card.getAttribute('data-project-key');
         if (key) openDrawer(key);
       });
     });
@@ -935,11 +954,6 @@ npm run dev</code></pre>
     const badgeName = document.getElementById('badge-name');
     const viewport = document.getElementById('demo-viewport');
 
-    // Modal popup elements
-    const modalBackdrop = document.getElementById('demo-modal-backdrop');
-    const modalSlot = document.getElementById('demo-modal-slot');
-    const modalCloseBtn = document.getElementById('demo-modal-close');
-
     // Authentic PostGIS database sampled cells (No synthetic red or purple cells)
     const DEMO_CELLS = [
       { cx: 311.2, cy: 470.6, polygon: "326.8,479.6 311.2,488.6 295.6,479.6 295.6,461.6 311.2,452.6 326.8,461.6", fee: 60.5, tier: "standard", color: "#38bdf8", price: "$60.50/mo", name: "Huntsville, AL" },
@@ -987,7 +1001,6 @@ npm run dev</code></pre>
     let autopilotIdx = 0;
     let lastAutopilotTime = 0;
     let currentAutopilotHex = null;
-    let isModalOpen = false;
 
     function showBadge(cell) {
       if (!badge || !badgePrice || !badgeName) return;
@@ -1156,6 +1169,11 @@ npm run dev</code></pre>
           viewport.classList.remove('is-dragging');
           try { viewport.releasePointerCapture(e.pointerId); } catch (_) { }
           if (dragMoved) {
+            const parentCard = container.closest('.project-bento-card');
+            if (parentCard) {
+              parentCard.dataset.suppressClick = '1';
+              setTimeout(() => { parentCard.dataset.suppressClick = ''; }, 60);
+            }
             resumeAutopilotLater();
           }
         }
@@ -1163,61 +1181,6 @@ npm run dev</code></pre>
       viewport.addEventListener('pointerup', stopDrag);
       viewport.addEventListener('pointercancel', stopDrag);
     }
-
-    // Modal Popup Lifecycle
-    function openModal() {
-      if (isModalOpen || !modalBackdrop || !modalSlot || !viewport) return;
-      isModalOpen = true;
-      modalSlot.appendChild(viewport);
-      modalBackdrop.classList.add('is-open');
-      modalBackdrop.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => {
-        setTransform(currentX, currentY);
-      }, 40);
-    }
-
-    function closeModal() {
-      if (!isModalOpen || !container || !viewport) return;
-      isModalOpen = false;
-      container.appendChild(viewport);
-      modalBackdrop.classList.remove('is-open');
-      modalBackdrop.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      setTimeout(() => {
-        setTransform(currentX, currentY);
-      }, 40);
-    }
-
-    // Clicking demo card expands as a popup modal (unless dragging or clicking a hex)
-    container.addEventListener('click', (e) => {
-      if (isModalOpen || dragMoved || e.target.closest('.demo-hex')) {
-        return;
-      }
-      openModal();
-    });
-
-    if (modalCloseBtn) {
-      modalCloseBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        closeModal();
-      });
-    }
-
-    if (modalBackdrop) {
-      modalBackdrop.addEventListener('click', (e) => {
-        if (e.target === modalBackdrop) {
-          closeModal();
-        }
-      });
-    }
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isModalOpen) {
-        closeModal();
-      }
-    });
   }
 
   // ===========================================================================
@@ -1371,7 +1334,6 @@ npm run dev</code></pre>
     initTheme();
     initIntroAnimation();
     initScrollAndZoomEngine();
-    initBentoCardExpansion();
     initProjectDrawer();
     initCopyEmail();
     initStarlinkMiniDemo();

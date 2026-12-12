@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#102018"/>
+  <rect x="0" y="0" width="960" height="54" fill="#183124"/>
+  <circle cx="36" cy="27" r="11" fill="#34D399" fill-opacity="0.25" stroke="#34D399" stroke-width="1.5"/>
+  <text x="60" y="32" fill="#ECFDF5" font-family="Inter, sans-serif" font-size="16" font-weight="600">Come Together Compass — Guided Questionnaire (Placeholder)</text>
+  <rect x="64" y="88" width="832" height="390" rx="16" fill="#162A20" stroke="#2D523E" stroke-width="1.5"/>
+  <text x="104" y="142" fill="#ECFDF5" font-family="Inter, sans-serif" font-size="24" font-weight="700">What kind of support are you looking for today?</text>
+  <text x="104" y="172" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="14" opacity="0.85">No account required. Your answers stay strictly on your device.</text>
+  <rect x="104" y="206" width="236" height="92" rx="12" fill="#1F3B2D" stroke="#34D399" stroke-width="1.5"/>
+  <text x="126" y="246" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="17" font-weight="600">Food &amp; Groceries</text>
+  <text x="126" y="272" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="13">Pantries &amp; meal programs</text>
+  <rect x="362" y="206" width="236" height="92" rx="12" fill="#1B3226" stroke="#2D523E" stroke-width="1.5"/>
+  <text x="384" y="246" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="17" font-weight="600">Housing &amp; Shelter</text>
+  <text x="384" y="272" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="13">Emergency &amp; transitional</text>
+  <rect x="620" y="206" width="236" height="92" rx="12" fill="#1B3226" stroke="#2D523E" stroke-width="1.5"/>
+  <text x="642" y="246" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="17" font-weight="600">Health &amp; Crisis</text>
+  <text x="642" y="272" fill="#A7F3D0" font-family="Inter, sans-serif" font-size="13">Clinics, telehealth &amp; 988</text>
+  <rect x="104" y="328" width="752" height="58" rx="10" fill="#12241B" stroke="#2D523E" stroke-width="1"/>
+  <text x="126" y="362" fill="#D1FAE5" font-family="Inter, sans-serif" font-size="14">Filter applied: Virtual / Telehealth + Wheelchair accessible • Matched 28 verified local services</text>
+  <rect x="676" y="408" width="180" height="44" rx="22" fill="#34D399"/>
+  <text x="720" y="436" fill="#06281A" font-family="Inter, sans-serif" font-size="15" font-weight="700">See Matches →</text>
+</svg>

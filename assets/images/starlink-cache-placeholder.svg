@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#0B1220"/>
+  <text x="48" y="64" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="24" font-weight="700">Smart Hex Caching &amp; Route Planning (Placeholder)</text>
+  <text x="48" y="92" fill="#94A3B8" font-family="Inter, sans-serif" font-size="15">Gentle background sampling keeps coverage current without hammering upstream servers</text>
+  <rect x="48" y="132" width="864" height="352" rx="16" fill="#111A2E" stroke="#233454" stroke-width="1.5"/>
+  <path d="M130 340 L290 265 L490 315 L670 215 L830 250" stroke="#38BDF8" stroke-width="3" stroke-dasharray="8 8"/>
+  <circle cx="130" cy="340" r="18" fill="#10B981" fill-opacity="0.25" stroke="#10B981" stroke-width="2.5"/>
+  <text x="95" y="385" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="14" font-weight="600">Stop 1 • $45/mo</text>
+  <circle cx="290" cy="265" r="18" fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="2.5"/>
+  <text x="255" y="232" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="14" font-weight="600">Stop 2 • $120/mo</text>
+  <circle cx="490" cy="315" r="18" fill="#F97316" fill-opacity="0.25" stroke="#F97316" stroke-width="2.5"/>
+  <text x="448" y="362" fill="#FDBA74" font-family="Inter, sans-serif" font-size="14" font-weight="600">Stop 3 • $155/mo</text>
+  <circle cx="670" cy="215" r="18" fill="#10B981" fill-opacity="0.25" stroke="#10B981" stroke-width="2.5"/>
+  <text x="635" y="182" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="14" font-weight="600">Stop 4 • $55/mo</text>
+  <circle cx="830" cy="250" r="18" fill="#38BDF8" fill-opacity="0.25" stroke="#38BDF8" stroke-width="2.5"/>
+  <text x="795" y="295" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="14" font-weight="600">Stop 5 • $120/mo</text>
+  <rect x="84" y="410" width="792" height="46" rx="10" fill="#17233B"/>
+  <text x="108" y="438" fill="#CBD5E1" font-family="Inter, sans-serif" font-size="14">25 km spatial cache (Supabase PostGIS) + Uber H3 cells + quiet 10-minute Cloudflare Worker updates</text>
+</svg>

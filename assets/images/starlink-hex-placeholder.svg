@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" fill="#18202B"/>
+  <path d="M0 160 L960 120 M0 350 L960 390 M280 0 L240 540 M640 0 L680 540" stroke="#263242" stroke-width="1.5"/>
+  <text x="48" y="54" fill="#94A3B8" font-family="Inter, sans-serif" font-size="13" font-weight="600">REGIONAL HEXAGONAL CELLS (PLACEHOLDER)</text>
+  <polygon points="220,175 256,196 256,238 220,259 184,238 184,196" fill="#10B981" fill-opacity="0.35" stroke="#34D399" stroke-width="2"/>
+  <polygon points="300,220 336,241 336,283 300,304 264,283 264,241" fill="#38BDF8" fill-opacity="0.35" stroke="#38BDF8" stroke-width="2"/>
+  <polygon points="380,265 416,286 416,328 380,349 344,328 344,286" fill="#38BDF8" fill-opacity="0.35" stroke="#38BDF8" stroke-width="2"/>
+  <polygon points="520,210 562,234 562,282 520,306 478,282 478,234" fill="#F97316" fill-opacity="0.45" stroke="#FB923C" stroke-width="2.5"/>
+  <polygon points="610,260 646,281 646,323 610,344 574,323 574,281" fill="#F97316" fill-opacity="0.35" stroke="#FB923C" stroke-width="2"/>
+  <polygon points="710,185 746,206 746,248 710,269 674,248 674,206" fill="#10B981" fill-opacity="0.35" stroke="#34D399" stroke-width="2"/>
+  <rect x="440" y="118" width="160" height="62" rx="12" fill="#0B1220" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="520" y="145" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="16" font-weight="700">$143 / mo</text>
+  <text x="520" y="166" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">Asheville, NC</text>
+  <rect x="48" y="446" width="864" height="52" rx="10" fill="#0F172A" stroke="#25334D"/>
+  <circle cx="84" cy="472" r="7" fill="#10B981"/><text x="102" y="477" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="13">$27.50–$55 Discount</text>
+  <circle cx="290" cy="472" r="7" fill="#38BDF8"/><text x="308" y="477" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="13">$120 Standard</text>
+  <circle cx="468" cy="472" r="7" fill="#F97316"/><text x="486" y="477" fill="#E2E8F0" font-family="Inter, sans-serif" font-size="13">$130–$170+ High Demand</text>
+</svg>
